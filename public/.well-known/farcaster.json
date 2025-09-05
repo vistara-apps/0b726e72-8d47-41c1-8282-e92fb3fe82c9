@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "Zara'S Rights Cards",
+    "subtitle": "Built with Zara",
+    "description": "Zara'S Rights Cards is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app",
+    "splashImageUrl": "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app/image.png",
+    "tagline": "Zara'S Rights Cards",
+    "screenshotUrls": [
+      "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app/screenshot.png",
+      "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://0b726e728d4741c18282e92fb3fe82c9-ji7k.vercel.app/api/webhook"
+  }
+}
