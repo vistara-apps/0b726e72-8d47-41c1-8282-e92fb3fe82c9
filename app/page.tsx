@@ -49,29 +49,59 @@ export default function HomePage() {
     console.log('Emergency alert sent');
   };
 
-  const generateShareableCard = () => {
+  const generateShareableCard = async () => {
     if (!currentLocation) return;
     
-    const guideKey = `${currentLocation.state.toLowerCase()}-${language}`;
-    const guide = SAMPLE_LEGAL_GUIDES[guideKey] || SAMPLE_LEGAL_GUIDES[`california-${language}`];
-    
-    const card: ShareableCard = {
-      id: generateCardId(),
-      state: currentLocation.state,
-      language,
-      keyRights: [
-        language === 'en' ? 'Right to remain silent' : 'Derecho a permanecer en silencio',
-        language === 'en' ? 'Right to refuse searches' : 'Derecho a rechazar registros',
-        language === 'en' ? 'Right to ask if free to leave' : 'Derecho a preguntar si puede irse',
-        language === 'en' ? 'Right to record interactions' : 'Derecho a grabar interacciones',
-        language === 'en' ? 'Right to an attorney' : 'Derecho a un abogado'
-      ],
-      emergencyScript: guide?.script || '',
-      generatedAt: new Date().toISOString()
-    };
-    
-    setGeneratedCard(card);
-    setActiveSection('quote');
+    try {
+      // Import services dynamically to avoid SSR issues
+      const { apiService } = await import('@/lib/services/api');
+      
+      // Get the legal guide for the current location
+      const guide = await apiService.getLegalGuide(currentLocation.state, language);
+      
+      // Create the card via API
+      const cardData = {
+        state: currentLocation.state,
+        language,
+        keyRights: [
+          language === 'en' ? 'Right to remain silent' : 'Derecho a permanecer en silencio',
+          language === 'en' ? 'Right to refuse searches' : 'Derecho a rechazar registros',
+          language === 'en' ? 'Right to ask if free to leave' : 'Derecho a preguntar si puede irse',
+          language === 'en' ? 'Right to record interactions' : 'Derecho a grabar interacciones',
+          language === 'en' ? 'Right to an attorney' : 'Derecho a un abogado'
+        ],
+        emergencyScript: guide?.script || (language === 'en' 
+          ? '"I am exercising my right to remain silent. I do not consent to any searches. Am I free to leave?"'
+          : '"Estoy ejerciendo mi derecho a permanecer en silencio. No consiento ningún registro. ¿Puedo irme?"'
+        )
+      };
+      
+      const card = await apiService.createCard(cardData);
+      setGeneratedCard(card);
+      setActiveSection('quote');
+    } catch (error) {
+      console.error('Error generating card:', error);
+      // Fallback to local generation
+      const card: ShareableCard = {
+        id: generateCardId(),
+        state: currentLocation.state,
+        language,
+        keyRights: [
+          language === 'en' ? 'Right to remain silent' : 'Derecho a permanecer en silencio',
+          language === 'en' ? 'Right to refuse searches' : 'Derecho a rechazar registros',
+          language === 'en' ? 'Right to ask if free to leave' : 'Derecho a preguntar si puede irse',
+          language === 'en' ? 'Right to record interactions' : 'Derecho a grabar interacciones',
+          language === 'en' ? 'Right to an attorney' : 'Derecho a un abogado'
+        ],
+        emergencyScript: language === 'en' 
+          ? '"I am exercising my right to remain silent. I do not consent to any searches. Am I free to leave?"'
+          : '"Estoy ejerciendo mi derecho a permanecer en silencio. No consiento ningún registro. ¿Puedo irme?"',
+        generatedAt: new Date().toISOString()
+      };
+      
+      setGeneratedCard(card);
+      setActiveSection('quote');
+    }
   };
 
   const handleCardShare = (card: ShareableCard) => {

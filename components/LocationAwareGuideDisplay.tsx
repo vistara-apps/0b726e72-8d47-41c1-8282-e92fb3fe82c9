@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { MapPin, RefreshCw } from 'lucide-react';
-import { getCurrentLocation } from '@/lib/utils';
-import { SAMPLE_LEGAL_GUIDES } from '@/lib/constants';
+import { locationService } from '@/lib/services/location';
+import { apiService } from '@/lib/services/api';
 import { LegalGuide, LocationData } from '@/lib/types';
 import { InfoCard } from './InfoCard';
 
@@ -26,23 +26,15 @@ export function LocationAwareGuideDisplay({
     setError(null);
     
     try {
-      const locationData = await getCurrentLocation();
+      const locationData = await locationService.getCurrentLocation();
       setLocation(locationData);
       onLocationChange(locationData);
       
-      // Load guide for the detected state and language
-      const guideKey = `${locationData.state.toLowerCase()}-${language}`;
-      const legalGuide = SAMPLE_LEGAL_GUIDES[guideKey];
-      
-      if (legalGuide) {
-        setGuide(legalGuide);
-      } else {
-        // Fallback to California guide if state-specific guide not available
-        const fallbackKey = `california-${language}`;
-        setGuide(SAMPLE_LEGAL_GUIDES[fallbackKey]);
-      }
+      // Load guide for the detected state and language using API
+      const legalGuide = await apiService.getLegalGuide(locationData.state, language);
+      setGuide(legalGuide);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get location');
+      setError(err instanceof Error ? err.message : 'Failed to get location or legal guide');
     } finally {
       setLoading(false);
     }
