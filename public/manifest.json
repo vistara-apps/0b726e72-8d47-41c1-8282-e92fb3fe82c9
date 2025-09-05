@@ -1,14 +1,52 @@
 {
-  "name": "Zara'S Rights Cards",
-  "description": "Zara'S Rights Cards is a Base Mini App built with Zara.",
+  "name": "Zara's Rights Cards",
+  "short_name": "Rights Cards",
+  "description": "Your Pocket Legal Companion: Know it. Show it. Instantly.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "categories": ["education", "utilities", "lifestyle"],
+  "lang": "en-US",
+  "dir": "ltr",
   "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
   "external_url": "https://0b726e72-8d47-41c1-8282-e92fb3fe82c9.vercel.app",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "https://0co.to/images/zara-2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emergency Tools",
+      "short_name": "Emergency",
+      "description": "Quick access to recording and alert tools",
+      "url": "/?section=rights"
+    },
+    {
+      "name": "Generate Card",
+      "short_name": "Card", 
+      "description": "Create a shareable rights card",
+      "url": "/?section=quote"
+    }
+  ],
   "properties": {
     "app": {
-      "name": "Zara'S Rights Cards",
-      "description": "Zara'S Rights Cards is a Base Mini App built with Zara.",
+      "name": "Zara's Rights Cards",
+      "description": "Your Pocket Legal Companion: Know it. Show it. Instantly.",
       "url": "https://0b726e72-8d47-41c1-8282-e92fb3fe82c9.vercel.app",
       "icon": "https://0co.to/images/zara-2.png"
     }
-  }
+  },
+  "related_applications": [],
+  "prefer_related_applications": false
 }

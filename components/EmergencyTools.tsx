@@ -79,15 +79,30 @@ export function EmergencyTools({
 
   const sendAlert = async () => {
     try {
-      // In a real app, this would send SMS/notifications to emergency contacts
-      // For demo purposes, we'll simulate the alert
+      // Import services dynamically to avoid SSR issues
+      const { apiService } = await import('@/lib/services/api');
+      const { locationService } = await import('@/lib/services/location');
       
       const alertMessage = language === 'en'
         ? "ALERT: I am currently in a police interaction. Location and time logged."
         : "ALERTA: Actualmente estoy en una interacción policial. Ubicación y hora registradas.";
       
-      // Simulate sending alert
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Get current location
+      const currentLocation = locationService.getCachedLocation() || await locationService.getCurrentLocation();
+      
+      // Demo emergency contacts
+      const demoContacts = [
+        { id: '1', name: 'Emergency Contact 1', phone: '+1234567890', relationship: 'Family' },
+        { id: '2', name: 'Emergency Contact 2', phone: '+0987654321', relationship: 'Friend' }
+      ];
+      
+      // Send alert via API
+      const result = await apiService.sendAlert({
+        userId: 'demo_user',
+        location: currentLocation,
+        message: alertMessage,
+        contacts: demoContacts
+      });
       
       setAlertSent(true);
       onAlertSent();
@@ -95,13 +110,17 @@ export function EmergencyTools({
       // Show browser notification if permission granted
       if (Notification.permission === 'granted') {
         new Notification('Emergency Alert Sent', {
-          body: alertMessage,
+          body: `${alertMessage} (${result.notifications.successCount}/${result.notifications.total} contacts notified)`,
           icon: '/icon-192x192.png'
         });
       }
       
     } catch (error) {
       console.error('Error sending alert:', error);
+      alert(language === 'en' 
+        ? 'Failed to send emergency alert. Please try again.'
+        : 'Error al enviar alerta de emergencia. Inténtelo de nuevo.'
+      );
     }
   };
 

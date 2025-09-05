@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Share2, Download, Copy, ExternalLink } from 'lucide-react';
 import { ShareableCard } from '@/lib/types';
 import { IconButton } from './IconButton';
@@ -19,6 +19,8 @@ export function ShareableCardPreview({
   onDownload 
 }: ShareableCardPreviewProps) {
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const handleCopyLink = async () => {
     try {
@@ -43,10 +45,70 @@ export function ShareableCardPreview({
     }
   };
 
+  const handleDownload = async () => {
+    if (downloading) return;
+    
+    setDownloading(true);
+    try {
+      // Dynamic import to avoid SSR issues
+      const html2canvas = (await import('html2canvas')).default;
+      const jsPDF = (await import('jspdf')).default;
+      
+      if (cardRef.current) {
+        // Generate canvas from the card element
+        const canvas = await html2canvas(cardRef.current, {
+          backgroundColor: 'transparent',
+          scale: 2,
+          useCORS: true
+        });
+        
+        // Create PDF
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+        
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = 210; // A4 width in mm
+        const pageHeight = 295; // A4 height in mm
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+        
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+        
+        // Download the PDF
+        pdf.save(`rights-card-${card.state.toLowerCase()}-${card.language}.pdf`);
+      }
+      
+      if (onDownload) {
+        onDownload(card);
+      }
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert(card.language === 'en' 
+        ? 'Failed to generate PDF. Please try again.'
+        : 'Error al generar PDF. Inténtelo de nuevo.'
+      );
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Card Preview */}
-      <div className="glass-card p-6 max-w-md mx-auto">
+      <div ref={cardRef} className="glass-card p-6 max-w-md mx-auto">
         <div className="text-center mb-6">
           <div className="w-12 h-12 bg-gradient-to-r from-purple-400 to-pink-400 rounded-lg mx-auto mb-3 flex items-center justify-center">
             <span className="text-white font-bold text-lg">Z</span>
@@ -111,16 +173,18 @@ export function ShareableCardPreview({
             {card.language === 'en' ? 'Copy shareable link' : 'Copiar enlace compartible'}
           </IconButton>
           
-          {onDownload && (
-            <IconButton
-              variant="share"
-              icon={Download}
-              label={card.language === 'en' ? 'Download' : 'Descargar'}
-              onClick={() => onDownload(card)}
-            >
-              {card.language === 'en' ? 'Save to device' : 'Guardar en dispositivo'}
-            </IconButton>
-          )}
+          <IconButton
+            variant="share"
+            icon={Download}
+            label={downloading ? '...' : (card.language === 'en' ? 'Download PDF' : 'Descargar PDF')}
+            onClick={handleDownload}
+            disabled={downloading}
+          >
+            {downloading 
+              ? (card.language === 'en' ? 'Generating...' : 'Generando...')
+              : (card.language === 'en' ? 'Save as PDF' : 'Guardar como PDF')
+            }
+          </IconButton>
         </div>
       )}
     </div>
